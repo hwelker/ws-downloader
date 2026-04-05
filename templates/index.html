@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Website Downloader | WeStack</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                colors: {
+                    w_black: '#0A0A0A',
+                    w_graphite: '#5C5C5C',
+                    w_acid: '#FF4D00',
+                    w_acid_light: '#FF6A1A',
+                    w_acid_dark: '#E04400',
+                    w_bone: '#F4F4F0',
+                    w_white: '#FFFFFF',
+                },
+                fontFamily: {
+                    display: ['"Space Grotesk"', 'system-ui', 'sans-serif'],
+                    body: ['"Inter"', 'sans-serif'],
+                    mono: ['"JetBrains Mono"', 'monospace'],
+                },
+                transitionTimingFunction: {
+                    'swiss': 'cubic-bezier(0.16, 1, 0.3, 1)',
+                }
+            }
+        }
+    }
+    </script>
+    <style>
+        .track-tighter { letter-spacing: -0.04em; }
+        .track-tight { letter-spacing: -0.02em; }
+        .track-widest { letter-spacing: 0.1em; }
+
+        .bg-noise {
+            position: fixed; inset: 0; z-index: 50; pointer-events: none; opacity: 0.04; mix-blend-mode: multiply;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+        .clip-button {
+            clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
+        }
+
+        .bg-tech-grid {
+            background-size: 40px 40px;
+            background-image: linear-gradient(to right, rgba(92,92,92,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(92,92,92,0.08) 1px, transparent 1px);
+            mask-image: radial-gradient(circle at center, black 40%, transparent 80%);
+            -webkit-mask-image: radial-gradient(circle at center, black 40%, transparent 80%);
+        }
+
+        .caret-blink { animation: blink-caret 1s step-end infinite; }
+        @keyframes blink-caret {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        .grid-node { animation: pulse-node 4s infinite alternate ease-in-out; }
+        @keyframes pulse-node {
+            0% { opacity: 0.2; transform: scale(1); }
+            100% { opacity: 0.8; transform: scale(1.5); fill: #FF4D00; }
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .log-entry-anim {
+            animation: fadeSlideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes fadeSlideIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .success-anim {
+            animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0A0A0A; }
+        ::-webkit-scrollbar-thumb { background: #FF4D00; border-radius: 3px; }
+    </style>
+</head>
+<body class="bg-w_bone text-w_black font-body antialiased selection:bg-w_acid selection:text-w_white overflow-x-hidden">
+    <div class="bg-noise"></div>
+
+    <!-- ══ NAV ══ -->
+    <nav class="fixed top-0 left-0 w-full z-40 bg-w_bone/90 backdrop-blur-md border-b border-w_graphite/20">
+        <div class="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
+            <a class="font-mono font-bold text-base track-tighter flex items-center gap-1 group" href="#">
+                <span class="text-w_graphite group-hover:text-w_acid transition-colors duration-300">&gt;<span class="caret-blink">_</span></span>
+                <span class="text-w_black">We</span><span class="text-w_acid">{Stack}</span>
+            </a>
+            <span class="font-mono text-[10px] uppercase track-widest text-w_graphite">// site_downloader</span>
+        </div>
+    </nav>
+
+    <!-- ══ MAIN ══ -->
+    <main class="relative min-h-screen flex items-center justify-center pt-16 overflow-hidden">
+        <!-- Background grid -->
+        <div class="absolute inset-0 bg-tech-grid opacity-50 z-0 pointer-events-none"></div>
+        <svg class="absolute inset-0 w-full h-full z-0 opacity-20 pointer-events-none" xmlns="http://www.w3.org/2000/svg">
+            <circle class="grid-node" cx="15%" cy="25%" fill="#5C5C5C" r="2" style="animation-delay:0s"></circle>
+            <circle class="grid-node" cx="85%" cy="35%" fill="#5C5C5C" r="2" style="animation-delay:1s"></circle>
+            <circle class="grid-node" cx="70%" cy="75%" fill="#5C5C5C" r="2" style="animation-delay:2s"></circle>
+            <circle class="grid-node" cx="25%" cy="80%" fill="#5C5C5C" r="2" style="animation-delay:0.5s"></circle>
+            <line stroke="#5C5C5C" stroke-dasharray="2 2" stroke-width="0.5" x1="15%" x2="85%" y1="25%" y2="35%"></line>
+            <line stroke="#5C5C5C" stroke-dasharray="2 2" stroke-width="0.5" x1="85%" x2="70%" y1="35%" y2="75%"></line>
+            <line stroke="#5C5C5C" stroke-dasharray="2 2" stroke-width="0.5" x1="70%" x2="25%" y1="75%" y2="80%"></line>
+            <line stroke="#5C5C5C" stroke-dasharray="2 2" stroke-width="0.5" x1="25%" x2="15%" y1="80%" y2="25%"></line>
+        </svg>
+
+        <div class="relative z-10 w-full max-w-xl mx-auto px-6 py-12">
+            <!-- Header -->
+            <div class="mb-10 text-center">
+                <div class="font-mono text-[10px] uppercase track-widest text-w_graphite mb-4 flex items-center justify-center gap-3">
+                    <span class="w-8 h-[1px] bg-w_acid"></span>
+                    [TOOL_01]
+                    <span class="w-8 h-[1px] bg-w_acid"></span>
+                </div>
+                <h1 class="font-display font-semibold text-[clamp(2rem,5vw,3.5rem)] leading-[1] track-tighter text-w_black uppercase mb-3">
+                    Website<br/><span class="text-w_graphite">Downloader.</span>
+                </h1>
+                <p class="font-body text-sm text-w_graphite max-w-md mx-auto">
+                    Baixe uma replica perfeita de qualquer site, incluindo JS renderizado, assets e fontes.
+                </p>
+            </div>
+
+            <!-- Card -->
+            <div class="border border-w_graphite/20 bg-w_white p-8 relative overflow-hidden">
+                <div class="absolute inset-0 bg-tech-grid opacity-20 pointer-events-none"></div>
+                <div class="relative z-10">
+                    <!-- Input -->
+                    <div class="mb-4">
+                        <label class="font-mono text-[10px] uppercase track-widest text-w_graphite mb-2 block">URL do Site</label>
+                        <input
+                            type="url"
+                            id="urlInput"
+                            placeholder="https://exemplo.com"
+                            required
+                            class="w-full px-4 py-3 bg-w_bone border border-w_graphite/20 font-mono text-sm text-w_black placeholder-w_graphite/50 outline-none transition-all duration-300 focus:border-w_acid focus:ring-1 focus:ring-w_acid/20 disabled:opacity-50 disabled:cursor-not-allowed"
+                        />
+                    </div>
+
+                    <!-- Button -->
+                    <button
+                        id="downloadBtn"
+                        onclick="startDownload()"
+                        class="relative w-full px-6 py-3.5 font-mono font-medium text-sm uppercase track-widest text-w_bone bg-w_acid clip-button overflow-hidden transition-all duration-300 hover:bg-w_black hover:-translate-y-0.5 disabled:bg-w_graphite/40 disabled:cursor-not-allowed disabled:translate-y-0 flex items-center justify-center gap-3"
+                    >
+                        <span id="btnText" class="relative z-10">Baixar Replica</span>
+                        <div id="spinner" class="w-4 h-4 border-2 border-w_bone/30 border-t-w_bone rounded-full" style="display: none; animation: spin 0.8s linear infinite;"></div>
+                    </button>
+
+                    <!-- Log -->
+                    <div id="logContainer" class="mt-6 bg-w_black border border-w_graphite/30 p-4 max-h-48 overflow-y-auto hidden">
+                        <div class="font-mono text-[10px] uppercase track-widest text-w_graphite mb-3 flex items-center gap-2">
+                            <span class="w-1.5 h-1.5 rounded-full bg-w_acid animate-pulse"></span>
+                            // output_log
+                        </div>
+                        <div id="logEntries"></div>
+                    </div>
+
+                    <!-- Success -->
+                    <div id="successMessage" class="mt-4 border-2 border-w_acid bg-w_acid/5 p-4 text-center hidden success-anim">
+                        <div class="font-mono text-xs uppercase track-widest text-w_acid mb-1">// download_ready</div>
+                        <p class="font-body text-sm text-w_black">
+                            Arquivo pronto. <a href="#" id="downloadLink" class="font-mono text-w_acid underline hover:text-w_acid_dark transition-colors">Clique aqui</a> se nao iniciou.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer tag -->
+            <div class="mt-6 flex items-center justify-center gap-3">
+                <span class="w-8 h-[1px] bg-w_graphite/20"></span>
+                <span class="font-mono text-[10px] uppercase track-widest text-w_graphite flex items-center gap-1">
+                    <span class="text-w_graphite">&gt;<span class="caret-blink">_</span></span>
+                    We<span class="text-w_acid">{Stack}</span>
+                </span>
+                <span class="w-8 h-[1px] bg-w_graphite/20"></span>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let currentSessionId = null;
+        let eventSource = null;
+
+        function startDownload() {
+            const url = document.getElementById('urlInput').value.trim();
+            if (!url) {
+                alert('Por favor, insira uma URL valida');
+                return;
+            }
+
+            setLoading(true);
+            clearLogs();
+            hideSuccess();
+
+            fetch('/start-download', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ url: url })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    addLog('// ERROR: ' + data.error);
+                    setLoading(false);
+                    return;
+                }
+                currentSessionId = data.session_id;
+                connectSSE(currentSessionId);
+            })
+            .catch(error => {
+                addLog('// CONNECTION_ERROR: ' + error.message);
+                setLoading(false);
+            });
+        }
+
+        function connectSSE(sessionId) {
+            eventSource = new EventSource('/stream/' + sessionId);
+
+            eventSource.onmessage = function(event) {
+                addLog(event.data);
+            };
+
+            eventSource.addEventListener('done', function(event) {
+                eventSource.close();
+                if (event.data === 'complete') {
+                    triggerDownload(sessionId);
+                    showSuccess(sessionId);
+                } else {
+                    addLog('// FAILED: download nao concluido');
+                }
+                setTimeout(resetUI, 2000);
+            });
+
+            eventSource.onerror = function() {
+                eventSource.close();
+                setLoading(false);
+            };
+        }
+
+        function triggerDownload(sessionId) {
+            const link = document.createElement('a');
+            link.href = '/download-file/' + sessionId;
+            link.click();
+            document.getElementById('downloadLink').href = '/download-file/' + sessionId;
+        }
+
+        function showSuccess(sessionId) {
+            const el = document.getElementById('successMessage');
+            el.classList.remove('hidden');
+            document.getElementById('downloadLink').href = '/download-file/' + sessionId;
+        }
+
+        function hideSuccess() {
+            document.getElementById('successMessage').classList.add('hidden');
+        }
+
+        function setLoading(loading) {
+            const btn = document.getElementById('downloadBtn');
+            const btnText = document.getElementById('btnText');
+            const spinner = document.getElementById('spinner');
+            const input = document.getElementById('urlInput');
+            const logContainer = document.getElementById('logContainer');
+
+            btn.disabled = loading;
+            input.disabled = loading;
+            spinner.style.display = loading ? 'block' : 'none';
+            btnText.textContent = loading ? 'Processando...' : 'Baixar Replica';
+
+            if (loading) {
+                logContainer.classList.remove('hidden');
+            }
+        }
+
+        function resetUI() {
+            setLoading(false);
+            document.getElementById('urlInput').value = '';
+            setTimeout(() => {
+                document.getElementById('logContainer').classList.add('hidden');
+                hideSuccess();
+                clearLogs();
+            }, 5000);
+        }
+
+        function addLog(message) {
+            const container = document.getElementById('logEntries');
+            const entry = document.createElement('div');
+            entry.className = 'font-mono text-xs text-w_graphite py-1 border-b border-w_graphite/10 last:border-0 last:text-w_acid log-entry-anim';
+            entry.textContent = message;
+            container.appendChild(entry);
+            container.parentElement.scrollTop = container.parentElement.scrollHeight;
+        }
+
+        function clearLogs() {
+            document.getElementById('logEntries').innerHTML = '';
+        }
+
+        document.getElementById('urlInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && !document.getElementById('downloadBtn').disabled) {
+                startDownload();
+            }
+        });
+    </script>
+</body>
+</html>
